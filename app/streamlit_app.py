@@ -5,6 +5,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.pipeline import ingest_document
+from src.pipeline import tokenize_document
 
 # Folder to save uploaded PDFs
 UPLOAD_DIR = "uploaded_docs"
@@ -40,7 +41,7 @@ def main():
         st.subheader("Processing Selected PDFs...")
         for fname in selected_files:
             path = os.path.join(UPLOAD_DIR, fname)
-            extracted_text = ingest_document(path)
+            extracted_text = tokenize_document(path)
             st.markdown(f"**{fname}** - first 1000 chars:")
             st.text(extracted_text[:1000])
     else:
