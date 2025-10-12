@@ -3,3 +3,4 @@ langchain
 
 pymupdf
 groq
+sentence_transformers
