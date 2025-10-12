@@ -7,6 +7,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.pipeline import process_document_for_embeddings
 from src.retrieve import retrieve_relevant_chunks
+from src.llm import answer_query_with_llm
 
 # Folder to save uploaded PDFs
 UPLOAD_DIR = "uploaded_docs"
@@ -54,9 +55,8 @@ def main():
                         st.write("🔍 Retrieving top relevant chunks...")
                         try:
                             top_chunks = retrieve_relevant_chunks(query, fname, top_k=3)
-                            for i, chunk in enumerate(top_chunks, 1):
-                                st.markdown(f"**Top chunk {i}:**")
-                                st.write(chunk[:500])  # display first 500 chars
+                            answer = answer_query_with_llm(query, top_chunks)
+                            st.write(answer)
                         except Exception as e:
                             st.error(f"⚠️ Error retrieving chunks: {e}")
                 else:
