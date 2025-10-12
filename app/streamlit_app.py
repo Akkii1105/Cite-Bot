@@ -5,22 +5,20 @@ import sys
 # Add project root to sys.path for imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.pipeline import tokenize_document, process_document_for_embeddings
+from src.pipeline import process_document_for_embeddings
+from src.retrieve import retrieve_relevant_chunks
 
 # Folder to save uploaded PDFs
 UPLOAD_DIR = "uploaded_docs"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 def main():
-    st.title("📄 CiteBot - Document Embedding Demo")
+    st.title("📄 CiteBot - RAG Demo")
     st.write("Upload or select PDFs to ingest, tokenize, and generate embeddings.")
 
     # 1️⃣ Show existing PDFs
     existing_files = [f for f in os.listdir(UPLOAD_DIR) if f.endswith(".pdf")]
-    selected_files = st.multiselect(
-        "Choose from existing PDFs",
-        options=existing_files
-    )
+    selected_files = st.multiselect("Choose from existing PDFs", options=existing_files)
 
     # 2️⃣ Upload new PDFs
     uploaded_files = st.file_uploader(
@@ -36,7 +34,7 @@ def main():
             st.success(f"✅ Saved uploaded file: {f.name}")
             selected_files.append(f.name)  # Add uploaded file to selection
 
-    # 3️⃣ Process selected files
+    # 3️⃣ Process selected files and generate embeddings
     if selected_files:
         st.subheader("Processing Selected PDFs...")
         for fname in selected_files:
@@ -47,14 +45,26 @@ def main():
                 emb_path = process_document_for_embeddings(path, fname)
                 if emb_path and os.path.exists(emb_path):
                     st.success(f"✅ Embeddings Generated Successfully for {fname}")
+
+                    # 4️⃣ Query input
+                    st.subheader(f"Ask a question about: {fname}")
+                    query = st.text_input("Enter your query here", key=fname)
+
+                    if st.button("Submit Query", key=f"{fname}_btn") and query.strip() != "":
+                        st.write("🔍 Retrieving top relevant chunks...")
+                        try:
+                            top_chunks = retrieve_relevant_chunks(query, fname, top_k=3)
+                            for i, chunk in enumerate(top_chunks, 1):
+                                st.markdown(f"**Top chunk {i}:**")
+                                st.write(chunk[:500])  # display first 500 chars
+                        except Exception as e:
+                            st.error(f"⚠️ Error retrieving chunks: {e}")
                 else:
                     st.error(f"❌ Oops! Something went wrong while generating embeddings for {fname}")
             except Exception as e:
                 st.error(f"⚠️ Error processing {fname}: {e}")
-
     else:
         st.info("No files selected or uploaded.")
-
 
 if __name__ == "__main__":
     main()
