@@ -1,4 +1,4 @@
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 def tokenize_text(text: str, chunk_size: int = 1000, chunk_overlap: int = 200)->list:
     splitter = RecursiveCharacterTextSplitter(
