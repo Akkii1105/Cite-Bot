@@ -15,7 +15,14 @@ def answer_query_with_llm(
     model_name: str = "meta-llama/llama-3.3-70b-instruct",
 ) -> str:
     context = "\n".join(context_chunks)
-    prompt = f"Use the following context to answer the question.\n\nContext:\n{context}\n\nQuestion: {query}\nAnswer:"
+    prompt = (
+        "You are an assistant. Answer the question based ONLY on the provided context below. "
+        "If the context does not contain the answer, reply with: "
+        "'I cannot find the answer in the provided document.' Do not make up an answer.\n\n"
+        f"Context:\n{context}\n\n"
+        f"Question: {query}\n"
+        "Answer:"
+    )
 
     response = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
